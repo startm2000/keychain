@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>鑰匙圈怎麼玩</title>
-<meta name="claude:search" content="互動 3D 說明頁：示範「洋流不散」和「縣政解方」可拆鑰匙圈扣著 10 mm 雙環時怎麼合併、怎麼展開，兩種字各有四款外觀的正面圖。可以選字樣、播放或拖動每個步驟、旋轉模型，並看放大的卡榫剖面。海藍底、白色面板、黃色箭頭。類似 3D 組裝說明書。">
+<meta name="claude:search" content="互動 3D 說明頁：示範「洋流不散」「縣政解方」「竹縣不艱困」「新方向」可拆鑰匙圈扣著 10 mm 雙環時怎麼合併、怎麼展開，十二款都有縮圖可點。可以選款式、播放或拖動每個步驟、旋轉模型，並看放大的卡榫剖面。海藍底、白色面板、黃色箭頭。類似 3D 組裝說明書。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -13,26 +13,23 @@ html,body{margin:0}
 body{background:var(--sea);color:#fff;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
 button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:18px max(4vw,16px) 12px}
-h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:900}
-#fam{display:flex;gap:10px}
-#fam button{display:flex;align-items:center;gap:14px;padding:8px 20px 8px 14px;border-radius:12px;border:2px solid #ffffff59;text-align:start;font-size:15px;line-height:1.45}
-#fam b{display:block;font-size:21px;font-weight:900}
-#fam img{width:auto;height:78px}
-#fam [aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink)}
-.all{background:#e9f3f5;color:var(--ink);padding:34px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,3fr);gap:28px;align-items:center}
-.all h2{text-wrap:balance;margin:0 0 6px;font-size:26px;line-height:1.25;font-weight:900}
-.all p{margin:0}
-#styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#styles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;border-radius:12px;border:2px solid transparent;font-size:15px;line-height:1.45}
-#styles b{font-size:18px}
-#styles img{height:230px;width:auto;max-width:100%;object-fit:contain;margin-bottom:8px}
-#styles [aria-pressed=true]{border-color:var(--deep);background:#fff}
+header{display:flex;gap:12px 30px;align-items:center;padding:14px max(2.5vw,16px) 12px}
+h1{margin:0;font-size:clamp(26px,2.6vw,36px);line-height:1.2;font-weight:900;text-wrap:balance}
+#styles{display:flex;gap:10px 22px;min-width:0}
+#styles section{flex:none}
+#styles h2{margin:0 0 4px;font-size:16px;line-height:1.3;font-weight:900}
+#styles div{display:flex;gap:4px}
+#styles button{width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;border-radius:10px;border:2px solid #ffffff40;font-size:14px;line-height:1.3}
+#styles img{height:92px;width:auto;max-width:56px;object-fit:contain}
+#styles [aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink);font-weight:700}
+#now{margin:0;font-size:21px;line-height:1.3;font-weight:900}
+#now span{display:block;font-size:15px;font-weight:400}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,400px);align-items:stretch}
-#stage{position:relative;min-height:max(560px,calc(100vh - 150px));background:linear-gradient(#0b7c93,#3fa7b6)}
+main{background:linear-gradient(#0b7c93,#3fa7b6)}
+#stage{position:sticky;top:0;align-self:start;height:max(440px,calc(100vh - 186px))}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #tag{position:absolute;left:16px;bottom:14px;margin:0;font-size:14px;pointer-events:none}
-#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;font-size:18px;font-weight:700;background:linear-gradient(#0b7c93,#3fa7b6)}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;font-size:18px;font-weight:700;background:#1f8ea2}
 #load.busy::before{content:'';width:44px;height:44px;border-radius:50%;border:5px solid #ffffff55;border-top-color:var(--sun);animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(1turn)}}
 #back{position:absolute;right:16px;top:14px;padding:0 14px;border-radius:10px;background:var(--deep);display:none}
@@ -56,32 +53,30 @@ figcaption{font-size:15px;margin-bottom:6px}
 .tips{background:var(--deep);padding:30px max(4vw,16px) 38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .tips h2{margin:0 0 4px;font-size:20px;line-height:1.3}
 .tips p{margin:0;max-width:34em}
-@media(max-width:600px){header{padding:12px 16px 10px;gap:10px}h1{font-size:24px}#fam{width:100%;gap:8px}#fam button{flex:1;gap:9px;padding:7px 8px;font-size:13px;line-height:1.35}#fam b{font-size:17px}#fam img{height:62px}#stage{height:46vh!important;min-height:300px!important}aside{padding:14px 16px 18px;gap:10px}.play{order:-1}.mode{order:-2}ol button{padding:8px 12px}#styles{gap:4px}#styles button{padding:10px 2px;font-size:13px;line-height:1.35}#styles b{font-size:15px}#styles img{height:150px}}
-@media(max-width:900px){.all{grid-template-columns:minmax(0,1fr);gap:16px}main{grid-template-columns:minmax(0,1fr)}#stage{height:54vh;min-height:340px}.tips{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:1240px){header{display:block}h1{margin-bottom:10px}#styles{overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#ffffff80 transparent}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{position:relative;height:54vh;min-height:340px}.tips{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:600px){header{padding:12px 0 6px 16px}h1{font-size:24px;margin-bottom:6px}#styles{gap:16px;padding-right:16px}#styles button{width:60px;padding:6px 2px 5px;font-size:13px}#styles img{height:72px}#stage{height:46vh;min-height:300px}aside{padding:14px 16px 18px;gap:10px}.play{order:-1}.mode{order:-2}#now{order:-3}ol button{padding:8px 12px}}
 </style>
 </head>
 <body>
 <header>
   <h1>鑰匙圈怎麼玩</h1>
-  <div id="fam"><button type="button" id="fam-y"><img src="front/poster.png" alt="" width="33" height="120"><span><b>洋流不散</b>環扣在上端</span></button><button type="button" id="fam-j"><img src="front/jduo.png" alt="" width="33" height="120"><span><b>縣政解方</b>環扣在下端</span></button></div>
+  <nav id="styles" aria-label="選擇款式"></nav>
 </header>
 <main>
   <div id="stage"><canvas id="view" tabindex="0" aria-label="鑰匙圈 3D 模型，可以拖曳旋轉"></canvas><p id="tag">拖曳旋轉，滾輪或雙指縮放</p><button type="button" id="back">回到預設視角</button><div id="load" class="busy">正在載入模型</div></div>
   <aside>
+    <h2 id="now"></h2>
     <div class="mode"><button type="button" id="m-in">合併</button><button type="button" id="m-out">展開</button></div>
     <ol id="steps"></ol>
     <div class="play"><button type="button" id="prev" aria-label="上一步">上一步</button><button type="button" id="go">播放</button><input type="range" id="bar" min="0" max="1000" value="0" aria-label="動畫進度"><button type="button" id="next" aria-label="下一步">下一步</button></div>
     <figure><figcaption id="cap"></figcaption><canvas id="cut" role="img" aria-label="卡榫側面剖面"></canvas></figure>
   </aside>
 </main>
-<section class="all">
-  <div><h2 id="all-h"></h2><p>外觀不同，翻的順序和方向一樣。點一款，上面的模型就會換成它。</p></div>
-  <div id="styles"></div>
-</section>
 <section class="tips">
-  <div><h2>環不用拆下來</h2><p>三塊一直穿在內徑 10 mm 的雙環上，像鑰匙串一樣攤開、轉回。攤開的角度是示意，嵌入和按緊照實際尺寸計算。</p></div>
-  <div><h2>先勾吊孔端，再壓平</h2><p>翻回來時留約 12 度，先把有環的那一端斜推進卡榫，再把另一端壓到底，喀一聲才算到位。整塊水平硬壓會頂到卡榫。</p></div>
-  <div><h2>展開從背面推</h2><p>背面的方孔就在要推的那塊字後面。推孔中央，讓沒有環的那一端先彈起，斜著退出約 2 mm 再翻開，不要用指甲從正面撬。</p></div>
+  <div><h2>環不用拆下來</h2><p>三塊一直穿在內徑 10 mm 的雙環上，像鑰匙串一樣攤開、轉回。「新方向」只有兩塊，環留在框上，「方」可以整塊拿下來。攤開的角度是示意，嵌入和按緊照實際尺寸計算。</p></div>
+  <div><h2>先斜著勾住，再壓平</h2><p>翻回來時留約 12 度，先把有環的那一端斜推進卡榫（「新方向」是勾下端），再把另一端壓到底，喀一聲才算到位。整塊水平硬壓會頂到卡榫。</p></div>
+  <div><h2>展開從背面推</h2><p>背面的方孔就在要推的那塊字後面。推孔中央，讓按壓的那一端先彈起，斜著退出約 2 mm 再翻開，不要用指甲從正面撬。</p></div>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -96,16 +91,29 @@ const ST=[
  {id:'jduo',f:'j',n:'雙色款',d:'上下兩種底色，表面平整',k:'bump'},
  {id:'jflat',f:'j',n:'素面款',d:'整片同一底色，表面平整',k:'bump'},
  {id:'jframe',f:'j',n:'細框款',d:'透明底，外圈一道細框',k:'tongue'},
- {id:'jgold',f:'j',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'}];
+ {id:'jgold',f:'j',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'},
+ {id:'zframe',f:'z',n:'細框款',d:'透明底，外圈一道細框',k:'tongue'},
+ {id:'zgold',f:'z',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'},
+ {id:'xframe',f:'x',n:'細框款',d:'透明底，外圈一道細框',k:'tongue'},
+ {id:'xgold',f:'x',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'}];
+const FAM={y:['洋流不散',['洋','流','不散']],j:['縣政解方',['方','解','縣政']],z:['竹縣不艱困',['竹','縣','不艱困']],x:['新方向',['方','','新向框']]};
 const COL={'白':'#f2f2ee','橘':'#ff6d0a','黑':'#161616','綠':'#0b8a45','金':'#d99a1c','透明':'#dbe8ec'};
 const HOOK={lip:'斜面蓋片',tongue:'圓舌',bump:'凸點'};
-const HOOKTXT={lip:'有環的那端會滑到斜面蓋片底下',tongue:'有環那端的圓舌會滑進暗槽',bump:'有環那端的凹槽會套進凸點'}, N=6;   // 每次播放六個步驟
+const HOOKTXT={lip:'有環的那端會滑到斜面蓋片底下',tongue:'有環那端的圓舌會滑進暗槽',bump:'有環那端的凹槽會套進凸點'};let N=6;   // 步驟數：三塊的六步，兩塊的三步
 const T12=12, RW=.5;   // 10 mm 雙環：內徑 10，線徑 1，兩圈並排
 let cur=null, mode='in', t=0, playing=false, D=null, auto=true;
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), mix=(a,b,k)=>a+(b-a)*k, seg=(x,a,b)=>ease((x-a)/(b-a));
 
-function names(){return cur.f==='y'?['洋','流','不散']:['方','解','縣政']}
-function steps(){const [a,b,c]=names(), dn=cur.f==='y'?'下端':'上端', dir=cur.f==='y'?'往斜上方':'往斜下方', h=HOOKTXT[cur.k];
+const two=()=>cur.f==='x';
+function names(){return FAM[cur.f][1]}
+function steps(){const [a,b,c]=names(), up=cur.f!=='j', dn=up?'下端':'上端', dir=up?'往斜上方':'往斜下方', h=HOOKTXT[cur.k];
+ if(two())return mode==='in'?[
+  ['「方」斜著靠近框','環一直扣在框的上端。「方」的圓舌朝下，上端翹起約 12 度。'],
+  ['斜著嵌入','往斜下方推約 2 mm，圓舌會滑進「向」上方的暗槽，推到底為止。'],
+  ['按緊「方」，完成','按「方」的上端往下壓到底，喀一聲卡住，整片就變平。']]:[
+  ['從背面推「方」','翻到背面，從「方」後面的方孔往正面推，上端先彈起來。'],
+  ['斜著退出來','保持約 12 度，往斜上方退約 2 mm，讓圓舌離開暗槽。'],
+  ['「方」整塊拿下來','框還扣在環上，「方」可以單獨收著。']];
  return mode==='in'?[
   ['「'+a+'」沿著環翻回「'+b+'」','先轉成同一面，再沿著環靠過來，'+dn+'留約 12 度先不要壓平。'],
   ['斜著嵌入',''+dir+'推約 2 mm，'+h+'，推到底為止。'],
@@ -114,7 +122,7 @@ function steps(){const [a,b,c]=names(), dn=cur.f==='y'?'下端':'上端', dir=cu
   ['斜著嵌入',''+dir+'推約 2 mm，'+h+'。'],
   ['按緊「'+b+'」，完成','壓到底整片變平，環還扣在孔上。']]:[
   ['從背面推「'+b+'」','翻到背面，從「'+b+'」後面的方孔往正面推，'+dn+'先彈起來。'],
-  ['斜著退出來','保持約 12 度，'+(cur.f==='y'?'往斜下方':'往斜上方')+'退約 2 mm，讓有環的那端離開卡榫。'],
+  ['斜著退出來','保持約 12 度，'+(up?'往斜下方':'往斜上方')+'退約 2 mm，讓有環的那端離開卡榫。'],
   ['「'+a+b+'」沿著環翻開','退出來後就能順著環整塊轉開。'],
   ['從背面推「'+a+'」','「'+b+'」背面也有方孔，往正面推，「'+a+'」的'+dn+'會彈起來。'],
   ['斜著退出來','一樣退約 2 mm。'],
@@ -156,7 +164,7 @@ function mat4(q){/* u=h*y */const h=q.h,M=new THREE.Matrix4();M.set(1,0,0,q.dx, 
 /* 合併進度 x 0..6：每塊翻回、嵌入、按緊。以中間那塊為基準 */
 const turn=(c,d)=>mat4({c:Math.cos(d*RAD),s:Math.sin(d*RAD),um:c[0],wm:c[1],u:c[0],w:c[1],h:D.h,dx:0});
 const twist=(c,d,a)=>{const C=Math.cos(a*RAD),S=Math.sin(a*RAD),R=new THREE.Matrix4().set(C,0,-S,S*c[1],0,1,0,0,S,0,C,c[1]-C*c[1],0,0,0,1);return turn(c,d).multiply(R).multiply(turn(c,-d))};
-function place(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
+function place(){if(two())return place2();const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
  const A=pose(0,Math.min(3,x)),B=pose(1,Math.max(0,x-3)),B0=pose(1,0),cA=[A.ru,A.rw];
  // 底座相對於中間那塊的位置，以及當時的環中心
  const rel=q=>{const m=turn([q.ru,q.rw],q.ext).multiply(mat4(q)).invert(),c=new THREE.Vector3(0,h*q.ru,q.rw).applyMatrix4(m);return{m,c:[h*c.y,c.z]}};
@@ -174,18 +182,30 @@ function place(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
  A1.position.copy(tip.applyMatrix4(M));A1.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.transformDirection(M));
  return {st,f,mv,press:act===2,act,q,x}}
 
+/* 兩塊款：框不動，環掛在框的孔上；第一塊從前方斜著靠近 */
+function place2(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4,p=D.p[0],[pr,ins]=D.ring[0],ph=Math.min(x,3),far=1-seg(ph,.02,.97),e=ins[ins.length-1];let v;
+ if(ph<1)v=[T12+14*far,e[1]-9*far,e[2]+30*far,e[3],e[4]];else if(ph<2){const g=(1-seg(ph-1,.1,.9))*(ins.length-1),n=Math.min(ins.length-2,Math.floor(g));v=ins[n].map((q,j)=>mix(q,ins[n+1][j],g-n))}else{const g=T12*(1-seg(ph-2,.1,.85));let k=0;while(k<pr.length-2&&pr[k+1][0]<g)k++;v=pr[k].map((q,j)=>mix(q,pr[k+1][j],(g-pr[k][0])/(pr[k+1][0]-pr[k][0])))}
+ const th=v[0]*RAD,q={c:Math.cos(th),s:Math.sin(th),um:p.um,wm:p.wm,u:v[1],w:v[2],h,dx:0,deg:v[0]};
+ P[0].matrix.copy(mat4(q));P[1].matrix.copy(new M4());P[2].matrix.copy(new M4());P.forEach(g=>g.matrixWorldNeedsUpdate=true);RING.position.set(0,h*e[3],e[4]);
+ const st=Math.min(N-1,Math.floor(t+1e-6)),f=t-st,act=mode==='in'?st:N-1-st,sg=mode==='in'?-1:1,top=p.wm+2.4;A1.visible=f<.95;let tip,dir;
+ if(act===1){dir=new THREE.Vector3(0,-sg*h,0);tip=new THREE.Vector3(0,h*(p.um-(sg<0?7:18)),top+3.2)}else{dir=new THREE.Vector3(0,0,sg);tip=new THREE.Vector3(0,h*(p.um-(act===2?16:10)),act===2&&sg>0?p.wm-.4:sg<0?top+(act===2?.8:5):top+11)}
+ A1.position.copy(tip.applyMatrix4(P[0].matrix));A1.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.transformDirection(P[0].matrix));
+ return{st,f,mv:0,rc:2,press:act===2,act,q,x}}
+
 /* ---------- 鏡頭 ---------- */
+const VIEW2={in:[[-58,14,0,.92,0],[-66,14,0,.6,1],[-28,10,0,.97,2]],out:[[-46,13,1,.95,2],[-66,14,0,.6,1],[-58,14,0,.92,0]]};
 // [方位, 仰角, 背面, 距離, 看環附近]
-const VIEW={in:[[-84,8,0,1.3,3],[-64,16,0,.62,1],[-50,18,0,.86,0],[-74,12,0,1.25,3],[-64,16,0,.62,1],[-24,9,0,1,2]],out:[[-46,13,1,1,2],[-64,16,0,.62,1],[-74,12,0,1.25,3],[-56,-30,1,.95,0],[-64,16,0,.62,1],[-84,8,0,1.3,3]]};
+const VIEW={in:[[-84,8,0,1.3,3],[-64,16,0,.62,1],[-50,18,0,.86,0],[-74,12,0,1.25,3],[-64,16,0,.62,1],[-24,9,0,1.06,2]],out:[[-46,13,1,1.04,2],[-64,16,0,.62,1],[-74,12,0,1.25,3],[-56,-30,1,.95,0],[-64,16,0,.62,1],[-84,8,0,1.3,3]]};
 let cp=null,ct=null,asp=0;
-function camGoal(st){const x=mode==='in'?t:N-t,y=mode==='in'?st:N-1-st,near=y%3===0&&x-y>.34,v=near?(y?[-50,13,0,1.24,4]:[-54,14,0,.95,0]):VIEW[mode][st],w=asp||cv.clientWidth/Math.max(1,cv.clientHeight),h=D.h,dist=(w<.9?172:w<1.35?156:143)*v[3]*(v[4]===3&&w>1.1?.9:1),az=v[0]*RAD,el=v[1]*RAD,z=v[2]?-1:1,R=RING.position;
- const tg=v[4]===4?new THREE.Vector3(0,R.y-h*26,R.z-6):v[4]===3?new THREE.Vector3(0,R.y-h*8,R.z-14):v[4]===2?new THREE.Vector3(0,0,2):v[4]===1?new THREE.Vector3(0,R.y-h*9,R.z+2):new THREE.Vector3(0,R.y-h*(v[3]>1.1?16:20),R.z+(v[3]>1.1?4:6));
+function camGoal(st){if(two()){const v=VIEW2[mode][st],w=asp||cv.clientWidth/Math.max(1,cv.clientHeight),h=D.h,dist=(w<.9?172:w<1.35?150:136)*v[3],az=v[0]*RAD,el=v[1]*RAD,z=v[2]?-1:1,y0=v[4]===1?h*7:v[4]===2?4.5:1;return[new THREE.Vector3(Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist*z),new THREE.Vector3(0,y0,v[4]===0?9:3)]}
+ const x=mode==='in'?t:N-t,y=mode==='in'?st:N-1-st,near=y%3===0&&x-y>.34,v=near?(y?[-50,13,0,1.24,4]:[-54,14,0,.95,0]):VIEW[mode][st],w=asp||cv.clientWidth/Math.max(1,cv.clientHeight),h=D.h,dist=(w<.9?172:w<1.35?156:143)*v[3]*Math.max(1,Math.min(1.27,D.len<75?1:D.len/66))*(v[4]===3&&w>1.1?.9:1),az=v[0]*RAD,el=v[1]*RAD,z=v[2]?-1:1,R=RING.position;
+ const tg=v[4]===4?new THREE.Vector3(0,R.y-h*26,R.z-6):v[4]===3?new THREE.Vector3(0,R.y-h*8,R.z-14):v[4]===2?new THREE.Vector3(0,h*4,2):v[4]===1?new THREE.Vector3(0,R.y-h*9,R.z+2):new THREE.Vector3(0,R.y-h*(v[3]>1.1?16:20),R.z+(v[3]>1.1?4:6));
  return [new THREE.Vector3(Math.sin(az)*Math.cos(el)*dist,h*Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist*z),tg]}
 function moveCam(st,snap,k=.09){if(!auto)return false;const [g,tg]=camGoal(st);if(!cp||!ct||snap){cp=g.clone();ct=tg.clone()}else{const d0=cp.length(),dst=g.length();cp.lerp(g,k).setLength(mix(d0,dst,k));ct.lerp(tg,k)}const done=cp.distanceTo(g)+ct.distanceTo(tg)<.3;ctl.target.copy(ct);cam.position.copy(cp).add(ct);cam.lookAt(ct);return !done}
 
 /* ---------- 剖面 ---------- */
 function cut(i){const c=$('cut'),r=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=c.clientHeight;if(c.width!==W*r||c.height!==H*r){c.width=W*r;c.height=H*r}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
- const mv=i.mv,rc=mv+1,h=D.h,q=i.q,p=D.p[mv],clipU=mv===0?-D.h*(D.h>0?D.p[0].c[0]:D.p[0].c[1])*-1:-D.h*(D.h>0?D.p[1].c[0]:D.p[1].c[1])*-1;
+ const mv=i.mv,rc=i.rc||mv+1,h=D.h,q=i.q,p=D.p[mv],clipU=mv===0?-D.h*(D.h>0?D.p[0].c[0]:D.p[0].c[1])*-1:-D.h*(D.h>0?D.p[1].c[0]:D.p[1].c[1])*-1;
  const w2=W/2-5, S=w2/10.5;
  const hookKey='hook'+mv;
  [[p.um-3.4,hookKey,names()[mv]+' 勾住端'],[clipU+1.2,'clip',names()[mv]+' 按壓端']].forEach(([uc,keyS,lab],n)=>{const x0=n*(w2+10);g.save();g.beginPath();g.rect(x0,0,w2,H);g.clip();g.fillStyle='#d3e6ea';g.fillRect(x0,0,w2,H);
@@ -209,25 +229,26 @@ function loop(){const n=performance.now();raf=0;clearTimeout(dog);const dt=Math.
 let late=0;const PR=[2,1.5,1,.75];let pr=0;function pace(dt){if(!playing)return;late=dt>.045?late+1:Math.max(0,late-1);if(late>12&&pr<PR.length-1){late=0;pr++;G.setPixelRatio(Math.min(devicePixelRatio||1,PR[pr]));size()}}
 function kick(){if(raf)return;raf=requestAnimationFrame(()=>{slow=false;loop()})||1;clearTimeout(dog);dog=setTimeout(()=>{if(raf){slow=true;now()}},slow?Math.max(24,cost*1.5):Math.max(250,cost*4))}
 function now(){if(raf)cancelAnimationFrame(raf);raf=0;loop()}
-let stopAt=N,chain=0;
+let stopAt=6,chain=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function btn(){$('go').textContent=playing||chain?'暫停':t>=N?'重播':'播放'}
 function halt(){playing=false;if(chain&&chain!==1)clearTimeout(chain);chain=0;btn()}
 function playAll(){if(t>=N)t=0;stopAt=Math.floor(t+1e-6)+1;chain=1;playing=true;prevT=performance.now();btn();kick()}
 function jump(k,run){halt();t=k;if(run&&k<N){stopAt=k+1;playing=true;prevT=performance.now()}btn();now()}
 function list(){$('steps').replaceChildren(...steps().map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button'),h=document.createElement('b'),p=document.createElement('span');b.type='button';b.id='step-'+k;h.textContent=s[0];p.textContent=s[1];b.append(h,p);b.onclick=()=>jump(k,true);li.append(b);return li}));lastSt=-1;$('m-in').setAttribute('aria-pressed',mode==='in');$('m-out').setAttribute('aria-pressed',mode==='out')}
-function chips(){$('fam-y').setAttribute('aria-pressed',cur.f==='y');$('fam-j').setAttribute('aria-pressed',cur.f==='j');const l=ST.filter(s=>s.f===cur.f);$('all-h').textContent=(cur.f==='y'?'洋流不散':'縣政解方')+'有四款，玩法都一樣';
- $('styles').replaceChildren(...l.map(s=>{const b=document.createElement('button'),i=new Image(),n=document.createElement('b'),d=document.createElement('span');b.type='button';b.id='st-'+s.id;i.src='front/'+s.id+'.png';i.alt='';n.textContent=s.n;d.textContent=s.d;b.append(i,n,d);b.setAttribute('aria-pressed',s===cur);b.onclick=()=>{halt();pick(s,true);$('stage').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})};return b}))}
+function chips(){$('now').replaceChildren(FAM[cur.f][0]+'　'+cur.n,Object.assign(document.createElement('span'),{textContent:cur.d}));
+ const box=$('styles');if(!box.children.length)for(const f in FAM){const g=document.createElement('section'),h=document.createElement('h2'),row=document.createElement('div');h.textContent=FAM[f][0];for(const s of ST.filter(s=>s.f===f)){const b=document.createElement('button'),i=new Image();b.type='button';b.id='st-'+s.id;i.src='front/'+s.id+'.png';i.alt='';b.append(i,s.n);b.setAttribute('aria-label',FAM[f][0]+' '+s.n);b.onclick=()=>{halt();pick(s,true)};row.append(b)}g.append(h,row);box.append(g)}
+ for(const s of ST)$('st-'+s.id).setAttribute('aria-pressed',s===cur);
+ const b=$('st-'+cur.id),p=b.getBoundingClientRect(),q=box.getBoundingClientRect();if(box.scrollWidth>box.clientWidth+2)box.scrollTo({left:box.scrollLeft+p.left-q.left-(q.width-p.width)/2,behavior:calm?'auto':'smooth'})}
 const jobs={};
 function fetchStyle(s){return jobs[s.id]=jobs[s.id]||new Promise((ok,no)=>{if(window.KC&&window.KC[s.id])return ok();const e=document.createElement('script');e.src='data/'+s.id+'.js';e.onload=()=>window.KC&&window.KC[s.id]?ok():no();e.onerror=no;document.body.append(e)}).catch(x=>{delete jobs[s.id];throw x})}
 async function warm(){const a=[...ST.filter(s=>s.f===cur.f),...ST.filter(s=>s.f!==cur.f)];for(const s of a)try{await fetchStyle(s)}catch(e){}}
-function pick(s,keep){cur=s;chips();list();const ok=()=>{if(cur!==s)return;D=window.KC[s.id];unpack(D);build(D);$('load').style.display='none';auto=true;$('back').style.display='none';cp=null;size();t=0;calm&&!keep?jump(0):playAll();now()};
+function pick(s,keep){cur=s;N=two()?3:6;chips();list();const ok=()=>{if(cur!==s)return;D=window.KC[s.id];unpack(D);build(D);$('load').style.display='none';auto=true;$('back').style.display='none';cp=null;size();t=0;calm&&!keep?jump(0):playAll();now()};
  try{localStorage.setItem('kc-style',s.id)}catch(e){}
  if(window.KC&&window.KC[s.id])return ok();
- D=null;G.clear();$('bar').value=0;btn();const L=$('load');L.style.display='grid';L.className='busy';L.textContent='正在載入「'+s.n+'」';
+ D=null;G.clear();$('bar').value=0;btn();const L=$('load');L.style.display='grid';L.className='busy';L.textContent='正在載入「'+FAM[s.f][0]+' '+s.n+'」';
  fetchStyle(s).then(()=>{if(cur===s){ok();setTimeout(warm,300)}}).catch(()=>{if(cur===s){L.className='';L.textContent='「'+s.n+'」沒有載入成功，請再點一次款式'}})}
 function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;G.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();kick()}
-$('fam-y').onclick=()=>{halt();pick(ST[0],true)};$('fam-j').onclick=()=>{halt();pick(ST[4],true)};
 $('m-in').onclick=()=>{halt();mode='in';t=0;auto=true;list();playAll();now()};
 $('m-out').onclick=()=>{halt();mode='out';t=0;auto=true;list();playAll();now()};
 $('go').onclick=()=>{playing||chain?halt():playAll();now()};
