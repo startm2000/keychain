@@ -129,9 +129,20 @@ const P=[0,1,2].map(()=>{const g=new THREE.Group(); g.matrixAutoUpdate=false; sc
 const ymat=new THREE.MeshBasicMaterial({color:0xffd400,depthTest:false,transparent:true});
 function arrow(){const g=new THREE.Group(), s=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,8,20),ymat), c=new THREE.Mesh(new THREE.ConeGeometry(2.1,4,28),ymat); s.position.y=-6; c.position.y=-1.9; g.add(s,c); g.renderOrder=9; s.renderOrder=c.renderOrder=9; sc.add(g); return g}
 const A1=arrow();
-const buf=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
+function inflate(u,size){const o=new Uint8Array(size);let p=0,q=0,bb=0,bn=0;const bits=n=>{while(bn<n){bb|=u[p++]<<bn;bn+=8}const v=bb&((1<<n)-1);bb>>>=n;bn-=n;return v};
+ const tree=l=>{const c=new Uint16Array(16),f=new Uint16Array(16),s=[];for(const x of l)c[x]++;c[0]=0;for(let i=1;i<16;i++)f[i]=f[i-1]+c[i-1];l.forEach((x,i)=>{if(x)s[f[x]++]=i});return{c,s}};
+ const sym=t=>{let code=0,first=0,ix=0;for(let i=1;i<16;i++){code|=bits(1);const c=t.c[i];if(code-c<first)return t.s[ix+code-first];ix+=c;first=first+c<<1;code<<=1}throw Error('data')};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=DB.map((_,i)=>i<2?0:(i>>1)-1);
+ for(let last=0;!last;){last=bits(1);const ty=bits(2);if(!ty){bb=bn=0;const n=u[p]|u[p+1]<<8;p+=4;o.set(u.subarray(p,p+n),q);p+=n;q+=n;continue}
+  let L,S;if(ty===1){L=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));S=tree(Array(30).fill(5))}else{const a=bits(5)+257,b=bits(5)+1,c=bits(4)+4,z=Array(19).fill(0);for(let i=0;i<c;i++)z[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bits(3);const h=tree(z),l=[];while(l.length<a+b){const y=sym(h);if(y<16)l.push(y);else{const v=y===16?l[l.length-1]:0;for(let n=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);n--;)l.push(v)}}L=tree(l.slice(0,a));S=tree(l.slice(a))}
+  for(;;){const y=sym(L);if(y<256)o[q++]=y;else if(y===256)break;else{const n=LB[y-257]+bits(LX[y-257]),e=sym(S),d=DB[e]+bits(DX[e]);for(let i=0;i<n;i++,q++)o[q]=o[q-d]}}}
+ return o}
+function unpack(d){if(!d.z)return;const b=atob(d.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const o=inflate(u,d.r);let at=0;
+ for(const P of d.p)for(const q of P.mats){const ps=q.l.map(n=>{const a=at;at+=n;return a}),rd=i=>{let v=0,s=0,x;do{x=o[ps[i]++];v+=(x&127)*2**s;s+=7}while(x>127);return v},V=new Float32Array(q.n*3),I=new Uint32Array(q.t*3),c=[0,0,0];let hi=0;
+  for(let k=0;k<I.length;k++){const g=rd(0);if(g)I[k]=hi-g;else{for(let e=0;e<3;e++){const z=rd(e+1);c[e]+=z&1?-(z+1)/2:z/2;V[hi*3+e]=c[e]*.02}I[k]=hi++}}q.V=V;q.I=I}
+ d.z=null}
 function build(d){P.forEach((g,i)=>{while(g.children.length){const m=g.children.pop();m.geometry.dispose();m.material.dispose()}
- for(const q of d.p[i].mats){const a=buf(q.v,Int16Array),f=new Float32Array(a.length);for(let k=0;k<a.length;k++)f[k]=a[k]/800;const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(f,3));ge.setIndex(new THREE.BufferAttribute(buf(q.i,q.w===2?Uint16Array:Uint32Array),1));ge.computeBoundingSphere();
+ for(const q of d.p[i].mats){const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(q.V,3));ge.setIndex(new THREE.BufferAttribute(q.I,1));ge.computeBoundingSphere();
   const clear=q.m==='透明',m=new THREE.MeshStandardMaterial({color:COL[q.m],flatShading:true,roughness:q.m==='金'?.38:.62,metalness:q.m==='金'?.35:0,transparent:clear,opacity:clear?.5:1,polygonOffset:clear,polygonOffsetFactor:2,polygonOffsetUnits:2,side:THREE.DoubleSide}); m.color.convertSRGBToLinear(); const me=new THREE.Mesh(ge,m);me.renderOrder=clear?2:1;g.add(me)}})}
 
 /* 姿勢：deg = 翹起角度，out = 沿斜面抽出 mm，up = 再抬高 mm，dx = 橫移 */
@@ -204,7 +215,7 @@ function chips(){$('fam-y').setAttribute('aria-pressed',cur.f==='y');$('fam-j').
 const jobs={};
 function fetchStyle(s){return jobs[s.id]=jobs[s.id]||new Promise((ok,no)=>{if(window.KC&&window.KC[s.id])return ok();const e=document.createElement('script');e.src='data/'+s.id+'.js';e.onload=()=>window.KC&&window.KC[s.id]?ok():no();e.onerror=no;document.body.append(e)}).catch(x=>{delete jobs[s.id];throw x})}
 async function warm(){const a=[...ST.filter(s=>s.f===cur.f),...ST.filter(s=>s.f!==cur.f)];for(const s of a)try{await fetchStyle(s)}catch(e){}}
-function pick(s,keep){cur=s;chips();list();const ok=()=>{if(cur!==s)return;D=window.KC[s.id];build(D);$('load').style.display='none';auto=true;$('back').style.display='none';cp=null;size();t=0;calm&&!keep?jump(0):playAll();now()};
+function pick(s,keep){cur=s;chips();list();const ok=()=>{if(cur!==s)return;D=window.KC[s.id];unpack(D);build(D);$('load').style.display='none';auto=true;$('back').style.display='none';cp=null;size();t=0;calm&&!keep?jump(0):playAll();now()};
  try{localStorage.setItem('kc-style',s.id)}catch(e){}
  if(window.KC&&window.KC[s.id])return ok();
  D=null;G.clear();$('bar').value=0;btn();const L=$('load');L.style.display='grid';L.className='busy';L.textContent='正在載入「'+s.n+'」';
