@@ -67,14 +67,14 @@ figcaption{font-size:15px;margin-bottom:6px}
   <div id="stage"><canvas id="view" tabindex="0" aria-label="鑰匙圈 3D 模型，可以拖曳旋轉"></canvas><p id="tag">拖曳旋轉，滾輪或雙指縮放</p><button type="button" id="back">回到預設視角</button><div id="load" class="busy">正在載入模型</div></div>
   <aside>
     <h2 id="now"></h2>
-    <div class="mode"><button type="button" id="m-in">合併</button><button type="button" id="m-out">展開</button></div>
+    <div class="mode"><button type="button" id="m-in">合併</button><button type="button" id="m-out">展開</button><button type="button" id="m-ab">只留兩塊</button><button type="button" id="m-a">只留一塊</button></div>
     <ol id="steps"></ol>
     <div class="play"><button type="button" id="prev" aria-label="上一步">上一步</button><button type="button" id="go">播放</button><input type="range" id="bar" min="0" max="1000" value="0" aria-label="動畫進度"><button type="button" id="next" aria-label="下一步">下一步</button></div>
     <figure><figcaption id="cap"></figcaption><canvas id="cut" role="img" aria-label="卡榫側面剖面"></canvas></figure>
   </aside>
 </main>
 <section class="tips">
-  <div><h2>環不用拆下來</h2><p>三塊一直穿在內徑 10 mm 的雙環上，像鑰匙串一樣攤開、轉回。攤開的角度是示意，嵌入和按緊照實際尺寸計算。</p></div>
+  <div><h2>環不用拆下來</h2><p>三塊一直穿在內徑 10 mm 的雙環上，像鑰匙串一樣攤開、轉回。攤開的角度是示意，嵌入和按緊照實際尺寸計算。想只帶兩塊或一塊，就撥開環的開口把其他塊轉出來。</p></div>
   <div><h2>先斜著勾住，再壓平</h2><p>翻回來時留約 12 度，先把有環的那一端斜推進卡榫，再把另一端壓到底，喀一聲才算到位。整塊水平硬壓會頂到卡榫。</p></div>
   <div><h2>展開從背面推</h2><p>背面的方孔就在要推的那塊字後面。推孔中央，讓按壓的那一端先彈起，斜著退出約 2 mm 再翻開，不要用指甲從正面撬。</p></div>
 </section>
@@ -93,26 +93,31 @@ const ST=[
  {id:'jgold',f:'j',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'},
  {id:'zframe',f:'z',n:'細框款',d:'透明底，外圈一道細框',k:'tongue'},
  {id:'zgold',f:'z',n:'刻字款',d:'寬邊框，框上的字往內刻',k:'tongue'}];
-const FAM={y:['洋流不散',['洋','流','不散']],j:['縣政解方',['方','解','縣政']],z:['竹縣不艱困',['竹','縣','不艱困']]};
+const FAM={y:['洋流不散',['洋','流','不散'],'洋流'],j:['縣政解方',['方','解','縣政'],'解方'],z:['竹縣不艱困',['竹','縣','不艱困'],'竹縣']};
 const COL={'白':'#f2f2ee','橘':'#ff6d0a','黑':'#161616','綠':'#0b8a45','金':'#d99a1c','透明':'#dbe8ec'};
 const HOOK={lip:'斜面蓋片',tongue:'圓舌',bump:'凸點'};
-const HOOKTXT={lip:'有環的那端會滑到斜面蓋片底下',tongue:'有環那端的圓舌會滑進暗槽',bump:'有環那端的凹槽會套進凸點'};const N=6;   // 步驟數
+const HOOKTXT={lip:'有環的那端會滑到斜面蓋片底下',tongue:'有環那端的圓舌會滑進暗槽',bump:'有環那端的凹槽會套進凸點'};let N=6;   // 步驟數（依玩法）
+// 玩法：in 合併、out 全部展開、ab 只留前兩塊、a 只留第一塊。OS = 先用幾步展開，MN = 總步數，GONE = 要從環上拿掉的塊
+const OS={in:6,out:6,ab:3,a:6},MN={in:6,out:6,ab:4,a:8},GONE={ab:[2],a:[1,2]};
 const T12=12, RW=.5;   // 10 mm 雙環：內徑 10，線徑 1，兩圈並排
 let cur=null, mode='in', t=0, playing=false, D=null, auto=true;
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x), mix=(a,b,k)=>a+(b-a)*k, seg=(x,a,b)=>ease((x-a)/(b-a));
 
 function names(){return FAM[cur.f][1]}
-function steps(){const [a,b,c]=names(), up=cur.f!=='j', dn=up?'下端':'上端', dir=up?'往斜上方':'往斜下方', h=HOOKTXT[cur.k];
+function steps(){const [a,b,c]=names(), pr=FAM[cur.f][2], up=cur.f!=='j', dn=up?'下端':'上端', dir=up?'往斜上方':'往斜下方', h=HOOKTXT[cur.k];
+ if(mode==='ab'||mode==='a'){const o=(m=>{mode='out';const s=steps();mode=m;return s})(mode);
+  return mode==='ab'?[...o.slice(0,3),['把「'+c+'」從環上轉下來，完成','撥開雙環的開口，順著環把「'+c+'」轉出來。環上剩「'+pr+'」，兩塊還是卡在一起。']]
+   :[...o,['把「'+b+'」和「'+c+'」從環上轉下來','撥開雙環的開口，順著環把兩塊轉出來，環上只剩「'+a+'」。'],['「'+a+'」轉回正面，完成','單獨一塊也能當鑰匙圈，之後隨時可以再裝回去。']]}
  return mode==='in'?[
   ['「'+a+'」沿著環翻回「'+b+'」','先轉成同一面，再沿著環靠過來，'+dn+'留約 12 度先不要壓平。'],
   ['斜著嵌入',''+dir+'推約 2 mm，'+h+'，推到底為止。'],
   ['按緊「'+a+'」','按'+dn+'的字往下壓到底，喀一聲卡住。'],
-  ['「'+a+b+'」一起翻回「'+c+'」','兩塊已經是一體，一樣留約 12 度。'],
+  ['「'+pr+'」一起翻回「'+c+'」','兩塊已經是一體，一樣留約 12 度。'],
   ['斜著嵌入',''+dir+'推約 2 mm，'+h+'。'],
   ['按緊「'+b+'」，完成','壓到底整片變平，環還扣在孔上。']]:[
   ['從背面推「'+b+'」','翻到背面，從「'+b+'」後面的方孔往正面推，'+dn+'先彈起來。'],
   ['斜著退出來','保持約 12 度，'+(up?'往斜下方':'往斜上方')+'退約 2 mm，讓有環的那端離開卡榫。'],
-  ['「'+a+b+'」沿著環翻開','退出來後就能順著環整塊轉開。'],
+  ['「'+pr+'」沿著環翻開','退出來後就能順著環整塊轉開。'],
   ['從背面推「'+a+'」','「'+b+'」背面也有方孔，往正面推，「'+a+'」的'+dn+'會彈起來。'],
   ['斜著退出來','一樣退約 2 mm。'],
   ['「'+a+'」沿著環翻開','三塊完全分開，都還掛在環上。']]}
@@ -153,7 +158,8 @@ function mat4(q){/* u=h*y */const h=q.h,M=new THREE.Matrix4();M.set(1,0,0,q.dx, 
 /* 合併進度 x 0..6：每塊翻回、嵌入、按緊。以中間那塊為基準 */
 const turn=(c,d)=>mat4({c:Math.cos(d*RAD),s:Math.sin(d*RAD),um:c[0],wm:c[1],u:c[0],w:c[1],h:D.h,dx:0});
 const twist=(c,d,a)=>{const C=Math.cos(a*RAD),S=Math.sin(a*RAD),R=new THREE.Matrix4().set(C,0,-S,S*c[1],0,1,0,0,S,0,C,c[1]-C*c[1],0,0,0,1);return turn(c,d).multiply(R).multiply(turn(c,-d))};
-function place(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
+function fadeG(g,v){g.visible=v<.995;for(const m of g.children){const q=m.material,u=q.userData;if(u.op===undefined){u.op=q.opacity;u.tr=q.transparent}const tr=u.tr||v>0;if(tr!==q.transparent){q.transparent=tr;q.needsUpdate=true}q.opacity=u.op*(1-v)}}
+function place(){const os=OS[mode],x=mode==='in'?t:6-Math.min(t,os),rm=t>os?seg(t-os,.05,.95):0,bk=mode==='a'?seg(t-7,.05,.95):0,h=D.h,M4=THREE.Matrix4;
  const A=pose(0,Math.min(3,x)),B=pose(1,Math.max(0,x-3)),B0=pose(1,0),cA=[A.ru,A.rw];
  // 底座相對於中間那塊的位置，以及當時的環中心
  const rel=q=>{const m=turn([q.ru,q.rw],q.ext).multiply(mat4(q)).invert(),c=new THREE.Vector3(0,h*q.ru,q.rw).applyMatrix4(m);return{m,c:[h*c.y,c.z]}};
@@ -163,8 +169,14 @@ function place(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
  P[0].matrix.copy(W);if(x<3)P[0].matrix.multiply(twist(c,A.deg,ta)).multiply(turn(c,A.ext));P[0].matrix.multiply(mat4(A));
  P[2].matrix.copy(W).multiply(twist(c,-B.deg,tb)).multiply(shift).multiply(b.m);P.forEach(g=>g.matrixWorldNeedsUpdate=true);
  RING.position.set(0,h*c[0],c[1]).applyMatrix4(W);
+ // 只留一兩塊：不要的塊順著環再轉 70 度、沿環的開口滑出並淡出（示意）
+ const gone=GONE[mode]||[],Wi=W.clone().invert();
+ P.forEach((g,i)=>{const on=gone.includes(i)?rm:0;fadeG(g,seg(on,.55,1));if(on>0){const e=seg(on,0,.6);g.matrix.premultiply(Wi).premultiply(turn(c,-70*e)).premultiply(W).premultiply(new M4().makeTranslation(1.1*e+16*seg(on,.5,1),0,0))}});
+ if(bk>0){const A3=pose(0,3),p0=new THREE.Vector3(),q0=new THREE.Quaternion(),s0=new THREE.Vector3(),p1=p0.clone(),q1=q0.clone(),s1=s0.clone();P[0].matrix.decompose(p0,q0,s0);mat4(A3).decompose(p1,q1,s1);P[0].matrix.compose(p0.lerp(p1,bk),q0.slerp(q1,bk),s0);RING.position.lerp(new THREE.Vector3(0,h*A3.ru,A3.rw),bk)}
  // 箭頭：翻 / 沿斜面推 / 按
- const st=Math.min(N-1,Math.floor(t+1e-6)),f=t-st,y=mode==='in'?st:N-1-st,mv=y<3?0:1,act=y%3,q=mv===0?A:B,p=D.p[mv],M=P[mv].matrix,sg=mode==='in'?-1:1;A1.visible=f<.95;
+ const st=Math.min(N-1,Math.floor(t+1e-6)),f=t-st;
+ if(st>=os){const ab=mode==='ab';A1.visible=f<.95&&st===os;A1.position.copy(RING.position).add(new THREE.Vector3(12,0,0));A1.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(1,0,0));return {st,f,mv:ab?1:0,press:false,act:0,q:ab?B:A,x}}
+ const y=mode==='in'?st:5-st,mv=y<3?0:1,act=y%3,q=mv===0?A:B,p=D.p[mv],M=P[mv].matrix,sg=mode==='in'?-1:1;A1.visible=f<.95;
  let tip,dir;const top=p.wm+(mv===0?2.4:2.8);
  if(act===1){dir=new THREE.Vector3(0,-sg*h,0);tip=new THREE.Vector3(0,h*(p.um-(sg<0?9:20)),top+3.2)}
  else{dir=new THREE.Vector3(0,0,sg);tip=new THREE.Vector3(0,h*(p.um-(act===2?(mv===0?13:27):(mv===0?16:34))),act===2?(sg<0?top+.8:p.wm-.4):sg<0?top+5:top+11)}
@@ -175,8 +187,9 @@ function place(){const x=mode==='in'?t:N-t,h=D.h,M4=THREE.Matrix4;
 /* ---------- 鏡頭 ---------- */
 // [方位, 仰角, 背面, 距離, 看環附近]
 const VIEW={in:[[-84,8,0,1.3,3],[-64,16,0,.62,1],[-50,18,0,.86,0],[-74,12,0,1.25,3],[-64,16,0,.62,1],[-24,9,0,1.06,2]],out:[[-46,13,1,1.04,2],[-64,16,0,.62,1],[-74,12,0,1.25,3],[-56,-30,1,.95,0],[-64,16,0,.62,1],[-84,8,0,1.3,3]]};
+VIEW.ab=[...VIEW.out.slice(0,3),[-40,12,0,1.2,0]];VIEW.a=[...VIEW.out,[-40,12,0,1.2,0],[-28,10,0,.95,1]];
 let cp=null,ct=null,asp=0;
-function camGoal(st){const x=mode==='in'?t:N-t,y=mode==='in'?st:N-1-st,near=y%3===0&&x-y>.34,v=near?(y?[-50,13,0,1.24,4]:[-54,14,0,.95,0]):VIEW[mode][st],w=asp||cv.clientWidth/Math.max(1,cv.clientHeight),h=D.h,dist=(w<.9?172:w<1.35?156:143)*v[3]*Math.max(1,Math.min(1.27,D.len<75?1:D.len/66))*(v[4]===3&&w>1.1?.9:1),az=v[0]*RAD,el=v[1]*RAD,z=v[2]?-1:1,R=RING.position;
+function camGoal(st){const os=OS[mode],x=mode==='in'?t:6-Math.min(t,os),y=st>=os?-1:mode==='in'?st:5-st,near=y>=0&&y%3===0&&x-y>.34,v=near?(y?[-50,13,0,1.24,4]:[-54,14,0,.95,0]):VIEW[mode][st],w=asp||cv.clientWidth/Math.max(1,cv.clientHeight),h=D.h,dist=(w<.9?172:w<1.35?156:143)*v[3]*Math.max(1,Math.min(1.27,D.len<75?1:D.len/66))*(v[4]===3&&w>1.1?.9:1),az=v[0]*RAD,el=v[1]*RAD,z=v[2]?-1:1,R=RING.position;
  const tg=v[4]===4?new THREE.Vector3(0,R.y-h*26,R.z-6):v[4]===3?new THREE.Vector3(0,R.y-h*8,R.z-14):v[4]===2?new THREE.Vector3(0,h*4,2):v[4]===1?new THREE.Vector3(0,R.y-h*9,R.z+2):new THREE.Vector3(0,R.y-h*(v[3]>1.1?16:20),R.z+(v[3]>1.1?4:6));
  return [new THREE.Vector3(Math.sin(az)*Math.cos(el)*dist,h*Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist*z),tg]}
 function moveCam(st,snap,k=.09){if(!auto)return false;const [g,tg]=camGoal(st);if(!cp||!ct||snap){cp=g.clone();ct=tg.clone()}else{const d0=cp.length(),dst=g.length();cp.lerp(g,k).setLength(mix(d0,dst,k));ct.lerp(tg,k)}const done=cp.distanceTo(g)+ct.distanceTo(tg)<.3;ctl.target.copy(ct);cam.position.copy(cp).add(ct);cam.lookAt(ct);return !done}
@@ -213,7 +226,7 @@ function btn(){$('go').textContent=playing||chain?'暫停':t>=N?'重播':'播放
 function halt(){playing=false;if(chain&&chain!==1)clearTimeout(chain);chain=0;btn()}
 function playAll(){if(t>=N)t=0;stopAt=Math.floor(t+1e-6)+1;chain=1;playing=true;prevT=performance.now();btn();kick()}
 function jump(k,run){halt();t=k;if(run&&k<N){stopAt=k+1;playing=true;prevT=performance.now()}btn();now()}
-function list(){$('steps').replaceChildren(...steps().map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button'),h=document.createElement('b'),p=document.createElement('span');b.type='button';b.id='step-'+k;h.textContent=s[0];p.textContent=s[1];b.append(h,p);b.onclick=()=>jump(k,true);li.append(b);return li}));lastSt=-1;$('m-in').setAttribute('aria-pressed',mode==='in');$('m-out').setAttribute('aria-pressed',mode==='out')}
+function list(){$('steps').replaceChildren(...steps().map((s,k)=>{const li=document.createElement('li'),b=document.createElement('button'),h=document.createElement('b'),p=document.createElement('span');b.type='button';b.id='step-'+k;h.textContent=s[0];p.textContent=s[1];b.append(h,p);b.onclick=()=>jump(k,true);li.append(b);return li}));lastSt=-1;N=MN[mode];$('m-ab').textContent='只留「'+FAM[cur.f][2]+'」';$('m-a').textContent='只留「'+names()[0]+'」';for(const m in MN)$('m-'+m).setAttribute('aria-pressed',mode===m)}
 function chips(){$('now').replaceChildren(FAM[cur.f][0]+'　'+cur.n,Object.assign(document.createElement('span'),{textContent:cur.d}));
  const box=$('styles');if(!box.children.length)for(const f in FAM){const g=document.createElement('section'),h=document.createElement('h2'),row=document.createElement('div');h.textContent=FAM[f][0];for(const s of ST.filter(s=>s.f===f)){const b=document.createElement('button'),i=new Image();b.type='button';b.id='st-'+s.id;i.src='front/'+s.id+'.png';i.alt='';b.append(i,s.n);b.setAttribute('aria-label',FAM[f][0]+' '+s.n);b.onclick=()=>{halt();pick(s,true)};row.append(b)}g.append(h,row);box.append(g)}
  for(const s of ST)$('st-'+s.id).setAttribute('aria-pressed',s===cur);
@@ -227,8 +240,7 @@ function pick(s,keep){cur=s;chips();list();const ok=()=>{if(cur!==s)return;D=win
  D=null;G.clear();$('bar').value=0;btn();const L=$('load');L.style.display='grid';L.className='busy';L.textContent='正在載入「'+FAM[s.f][0]+' '+s.n+'」';
  fetchStyle(s).then(()=>{if(cur===s){ok();setTimeout(warm,300)}}).catch(()=>{if(cur===s){L.className='';L.textContent='「'+s.n+'」沒有載入成功，請再點一次款式'}})}
 function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;G.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();kick()}
-$('m-in').onclick=()=>{halt();mode='in';t=0;auto=true;list();playAll();now()};
-$('m-out').onclick=()=>{halt();mode='out';t=0;auto=true;list();playAll();now()};
+for(const m in MN)$('m-'+m).onclick=()=>{halt();mode=m;t=0;auto=true;list();playAll();now()};
 $('go').onclick=()=>{playing||chain?halt():playAll();now()};
 $('prev').onclick=()=>jump(Math.max(0,Math.ceil(t-1e-6)-1),false);$('next').onclick=()=>t>=N?0:jump(Math.floor(t+1e-6),true);
 $('bar').oninput=e=>{halt();t=+e.target.value*N/1000;now()};
@@ -238,7 +250,7 @@ for(const x of ['visibilitychange','pageshow','focus'])addEventListener(x,()=>{i
 const ro=new ResizeObserver(size);ro.observe($('stage'));
 let first=ST[0];try{first=ST.find(s=>s.id===localStorage.getItem('kc-style'))||ST[0]}catch(e){}
 const hash=location.hash.slice(1);first=ST.find(s=>s.id===hash)||first;
-window.__kc={front:(h)=>{halt();mode='in';t=N;place();A1.visible=RING.visible=false;const w=D.p[2].um&&Math.max(...P[2].children.map(m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.max.x})),H=D.p[2].c[1];const o=new THREE.OrthographicCamera(-w,w,H,-H,1,200);o.position.set(0,0,90);const pr0=G.getPixelRatio();G.setPixelRatio(1);G.setSize(Math.round(h*w/H),h,false);G.render(sc,o);const u=cv.toDataURL('image/png');G.setPixelRatio(pr0);RING.visible=true;size();return u},set:(m,x,id)=>{halt();mode=m;list();t=x;auto=true;cp=null;draw();moveCam(Math.min(N-1,Math.floor(x+1e-6)),true);draw()},ready:()=>!!D,frame:(m,x,w,h,snap,st)=>{if(m!==mode){mode=m;list()}t=x;auto=true;asp=w/h;if(cv.width!==w||cv.height!==h){G.setPixelRatio(1);G.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}place();moveCam(st,snap,.15);A1.visible=A1.visible&&!snap;G.render(sc,cam);return cv},steps:m=>{mode=m;return steps()}};
+window.__kc={front:(h)=>{halt();mode='in';N=6;t=N;place();A1.visible=RING.visible=false;const w=D.p[2].um&&Math.max(...P[2].children.map(m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.max.x})),H=D.p[2].c[1];const o=new THREE.OrthographicCamera(-w,w,H,-H,1,200);o.position.set(0,0,90);const pr0=G.getPixelRatio();G.setPixelRatio(1);G.setSize(Math.round(h*w/H),h,false);G.render(sc,o);const u=cv.toDataURL('image/png');G.setPixelRatio(pr0);RING.visible=true;size();return u},set:(m,x,id)=>{halt();mode=m;list();t=x;auto=true;cp=null;draw();moveCam(Math.min(N-1,Math.floor(x+1e-6)),true);draw()},ready:()=>!!D,frame:(m,x,w,h,snap,st)=>{if(m!==mode){mode=m;list()}t=x;auto=true;asp=w/h;if(cv.width!==w||cv.height!==h){G.setPixelRatio(1);G.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}place();moveCam(st,snap,.15);A1.visible=A1.visible&&!snap;G.render(sc,cam);return cv},steps:m=>{mode=m;return steps()}};
 pick(first);
 }
 </script>
